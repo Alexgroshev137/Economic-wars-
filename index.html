@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Economic Wars">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Economic Wars EW7.2</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--panel2:#1d2a40;--line:#2b3a52;--txt:#edf3fb;--muted:#9aabc2;--gold:#e7b85c;--green:#57c58b;--red:#ed7777;--blue:#77a9ee}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2b);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:#0d1626ee;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px 15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.brand{font-weight:850;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:2px}
+.month{color:var(--gold);font-weight:750;background:#352d1d;padding:7px 10px;border-radius:10px;font-size:13px}
+main{padding:14px;max-width:760px;margin:auto;padding-bottom:100px}
+.countries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.country{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;text-align:left;color:var(--txt);min-width:0}
+.country.active{border-color:var(--gold);box-shadow:0 0 0 1px #e7b85c44}
+.flag{font-size:21px}.cname{font-weight:750;margin:4px 0}.meta{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{display:block;font-size:18px;margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:0 0 7px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #29374d}.row:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}.num{font-variant-numeric:tabular-nums;font-weight:700}
+.pills{display:flex;gap:7px;overflow:auto;padding:3px 0 10px;scrollbar-width:none}
+.pill{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 12px;border-radius:999px;font-weight:650}
+.pill.active{background:#34425a;color:white;border-color:#637b9f}
+button{font:inherit;cursor:pointer}
+.action{border:0;border-radius:11px;background:#d9a94f;color:#1b1b1b;font-weight:800;padding:11px 13px}
+.action.secondary{background:#34445e;color:#eef4fc}.action.danger{background:#8c3d48;color:white}.action:disabled{opacity:.35}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select{background:#0d1728;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;width:100%;font:inherit}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 0}
+.resource{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #29374d;font-size:13px}
+.good{color:var(--green)}.bad{color:var(--red)}.gold{color:var(--gold)}
+.log{font-size:12px;color:#c1cde0;line-height:1.55;max-height:210px;overflow:auto}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#0d1626f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}
+.nav button{background:none;border:0;color:var(--muted);font-size:10px;padding:5px 1px}.nav button b{display:block;font-size:19px;margin-bottom:3px}.nav button.active{color:var(--gold)}
+.notice{background:#27364c;border-radius:10px;padding:10px;color:#d9e4f3;font-size:12px;line-height:1.45}
+.smallbtn{padding:7px 9px;border-radius:8px;font-size:12px}
+footer{text-align:center;color:#72839b;font-size:11px;padding:16px}
+@media(min-width:650px){.countries{grid-template-columns:repeat(4,1fr)}main{padding-top:20px}.nav{left:50%;transform:translateX(-50%);max-width:760px;border-radius:16px 16px 0 0}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">ECONOMIC WARS <small>EW7.2 · стратегическая кампания</small></div><div class="month" id="month">Месяц 1</div></div></header>
+<main>
+<section id="countryCards" class="countries"></section>
+<div class="stats" id="headlineStats"></div>
+<div class="pills" id="tabs">
+<button class="pill active" data-tab="overview">Обзор</button><button class="pill" data-tab="build">Строительство</button><button class="pill" data-tab="trade">Торговля</button><button class="pill" data-tab="diplomacy">Дипломатия</button><button class="pill" data-tab="war">Военные</button>
+</div>
+<section id="content"></section>
+<footer>Автосохранение включено · Данные хранятся на этом устройстве</footer>
+</main>
+<nav class="nav">
+<button class="active" data-tab="overview"><b>▦</b>Обзор</button><button data-tab="build"><b>＋</b>Строить</button><button data-tab="trade"><b>⇄</b>Торговля</button><button data-tab="diplomacy"><b>♧</b>Дипломатия</button><button data-tab="war"><b>⚔</b>Армия</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s);
+const names=['Республика Альта','Федерация Норд','Союз Вест','Империя Сур'];
+const flags=['🏔️','⚙️','💠','🛢️'];
+const unique=['Уголь','Железо','Микрочипы','Нефть'];
+const keys=['coal','iron','chips','oil'];
+const labels={money:'Деньги',coal:'Уголь',iron:'Железо',chips:'Чипы',oil:'Нефть',steel:'Сталь',tech:'Технологии',energy:'Энергия'};
+const initial=()=>({month:1,active:0,tab:'overview',countries:names.map((n,i)=>({name:n,flag:flags[i],money:500,coal:18,iron:i===1?24:18,chips:18,oil:18,steel:18,tech:1,unique:i,uniquePlants:2,factories:2,powerPlants:2,labs:1,metallurgy:1,relations:[0,0,0,0],isPlayer:i===0})),contracts:[],log:['Кампания началась. Республика Альта находится под вашим управлением.'],nextId:1});
+let game;try{game=JSON.parse(localStorage.getItem('ew72save'))||initial()}catch{game=initial()}
+function save(){localStorage.setItem('ew72save',JSON.stringify(game))}
+function fmt(n){return Number(n).toFixed(Number(n)%1?1:0)}
+function country(i){return game.countries[i]}
+function calc(c){
+ let energyCap=c.powerPlants*1.5, demand=c.factories+c.labs+c.metallurgy;
+ let energy=Math.min(energyCap,c.oil*1.5), ratio=demand?Math.min(1,energy/demand):1;
+ let uniqueOut=c.uniquePlants*2*ratio;
+ let coalOut=c.unique===0?uniqueOut:0, ironOut=c.unique===1?uniqueOut:0,chipsOut=c.unique===2?uniqueOut:0,oilOut=c.unique===3?uniqueOut:0;
+ let factoryIncome=c.factories*18*ratio;
+ let labTech=c.labs*.25*ratio, labIncome=c.labs*5*ratio;
+ let steelOut=Math.min(c.iron/2,c.coal)*2*ratio;
+ return {energyCap,energy,demand,ratio,coalOut,ironOut,chipsOut,oilOut,factoryIncome,labTech,labIncome,steelOut,oilUse:Math.min(c.powerPlants,c.oil)};
+}
+function resourceLine(k,v){return `<div class="resource"><span>${labels[k]||k}</span><b class="num">${fmt(v)}</b></div>`}
+function setTab(t){game.tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function render(){
+ $('#month').textContent=`Месяц ${game.month}`;
+ $('#countryCards').innerHTML=game.countries.map((c,i)=>`<button class="country ${i===game.active?'active':''}" data-country="${i}"><div class="flag">${c.flag}</div><div class="cname">${c.name}</div><div class="meta">${i===0?'Ваша страна':'Компьютер'} · ${fmt(c.money)} ₽</div></button>`).join('');
+ document.querySelectorAll('[data-country]').forEach(b=>b.onclick=()=>{game.active=+b.dataset.country;render()});
+ const c=country(game.active), p=calc(c);
+ $('#headlineStats').innerHTML=`<div class="stat"><span>Казна</span><b>${fmt(c.money)} ₽</b></div><div class="stat"><span>Энергия</span><b>${fmt(p.energy)}/${fmt(p.demand)}</b></div><div class="stat"><span>Технологии</span><b>${fmt(c.tech)}</b></div>`;
+ document.querySelectorAll('.pills .pill').forEach(b=>b.classList.toggle('active',b.dataset.tab===game.tab));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===game.tab));
+ const view={overview:overview,build:buildView,trade:tradeView,diplomacy:diplomacyView,war:warView}[game.tab]||overview;
+ $('#content').innerHTML=view(c,p);
+ bindActions();save();
+}
+function overview(c,p){
+ let prod=[['Уголь',p.coalOut],['Железо',p.ironOut],['Чипы',p.chipsOut],['Нефть',p.oilOut],['Сталь',p.steelOut],['Технологии',p.labTech]];
+ return `<div class="panel"><h2>${c.flag} ${c.name}</h2><div class="notice">Энергетическая обеспеченность: <b>${Math.round(p.ratio*100)}%</b>. ${p.ratio<1?'Не хватает мощности — производство снижено.':'Энергии достаточно для текущей промышленности.'}</div><div style="margin-top:12px">${resourceLine('money',c.money)+' ₽'+resourceLine('coal',c.coal)+resourceLine('iron',c.iron)+resourceLine('chips',c.chips)+resourceLine('oil',c.oil)+resourceLine('steel',c.steel)}</div></div>
+ <div class="panel"><h2>Промышленность</h2>${[['Уникальные предприятия',c.uniquePlants],['Промышленные заводы',c.factories],['Электростанции',c.powerPlants],['Лаборатории',c.labs],['Металлургические заводы',c.metallurgy]].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+ <div class="panel"><h2>Прогноз на следующий месяц</h2>${prod.map(x=>`<div class="row"><span>${x[0]}</span><b class="good">+${fmt(x[1])}</b></div>`).join('')}<div class="row"><span>Доход от заводов и лабораторий</span><b class="good">+${fmt(p.factoryIncome+p.labIncome)} ₽</b></div><div class="row"><span>Расход нефти на энергетику</span><b class="bad">−${fmt(p.oilUse)}</b></div></div>
+ <div class="actions"><button class="action" data-act="next">Завершить месяц →</button><button class="action secondary" data-act="save">Сохранить</button></div>`;
+}
+const builds=[
+ {id:'factory',name:'Промышленный завод',cost:100,coal:10,steel:8,desc:'+18 ₽/мес., потребляет 1 энергию'},
+ {id:'power',name:'Электростанция',cost:90,coal:12,steel:5,oil:4,desc:'+1,5 мощности, расходует до 1 нефти/мес.'},
+ {id:'lab',name:'Лаборатория',cost:130,chips:10,steel:5,desc:'+0,25 технологии/мес. и до +5 ₽, потребляет 1 энергию'},
+ {id:'unique',name:'Предприятие уникального ресурса',cost:120,steel:8,desc:'+2 ед. вашего уникального ресурса/мес.'},
+ {id:'metal',name:'Металлургический завод',cost:125,iron:8,coal:8,steel:3,desc:'До +2 стали/мес. из железа и угля'}
+];
+function buildView(c){return `<div class="panel"><h2>Строительство — ${c.name}</h2><div class="muted">Уникальный ресурс страны: ${unique[c.unique]}. Вы можете строить любые типы предприятий.</div>${builds.map(b=>`<div class="row" style="align-items:flex-start"><div style="flex:1"><b>${b.name}</b><div class="muted">${b.desc}</div><div class="muted">Стоимость: ${b.cost} ₽${Object.entries(b).filter(([k,v])=>['coal','iron','chips','oil','steel'].includes(k)).map(([k,v])=>`, ${v} ${labels[k]}`).join('')}</div></div><button class="action smallbtn" data-act="build" data-id="${b.id}">Построить</button></div>`).join('')}</div>`}
+function tradeView(c){
+ let options=game.countries.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('');
+ let contracts=game.contracts.filter(x=>x.from===game.active||x.to===game.active);
+ return `<div class="panel"><h2>Новый постоянный контракт</h2><div class="formgrid"><label class="muted">Поставщик<select id="from">${options}</select></label><label class="muted">Покупатель<select id="to">${options}</select></label><label class="muted">Ресурс<select id="res">${['coal','iron','chips','oil','steel'].map(k=>`<option value="${k}">${labels[k]}</option>`).join('')}</select></label><label class="muted">Единиц в месяц<input id="amount" type="number" min="1" max="20" value="2"></label><label class="muted">Цена за единицу, ₽<input id="price" type="number" min="1" value="10"></label></div><button class="action" data-act="contract">Заключить контракт</button></div>
+ <div class="panel"><h2>Действующие контракты</h2>${contracts.length?contracts.map(x=>`<div class="row"><div style="flex:1"><b>${country(x.from).name} → ${country(x.to).name}</b><div class="muted">${labels[x.res]} · ${x.amount}/мес. · ${x.price} ₽/ед.</div><div class="muted">Поставлено всего: ${fmt(x.delivered)} · ${x.status||'Ожидает исполнения'}</div></div><button class="action danger smallbtn" data-act="cancel" data-id="${x.id}">Расторгнуть</button></div>`).join(''):'<div class="muted">Пока нет контрактов.</div>'}</div>
+ <div class="notice">Контракты исполняются автоматически каждый месяц. Если товара или денег не хватает, поставка может быть частичной или пропускается; контракт остаётся активным.</div>`;
+}
+function diplomacyView(c){
+ return `<div class="panel"><h2>Дипломатические отношения</h2>${game.countries.map((x,i)=>i===game.active?'':`<div class="row"><div><b>${x.flag} ${x.name}</b><div class="muted">Отношения: ${c.relations[i]}</div></div><button class="action secondary smallbtn" data-act="gift" data-id="${i}">Жест доброй воли · 25 ₽</button></div>`).join('')}</div><div class="notice">Отношения меняются из-за торговли, добрых жестов и военных действий. Диапазон: от −100 до +100.</div>`;
+}
+function warView(c){return `<div class="panel"><h2>Ракетный удар</h2><div class="notice">Удар без объявления войны. Уничтожает одно предприятие противника. Приоритет цели: уникальное предприятие, электростанция, металлургия, завод, лаборатория.</div><div class="formgrid"><label class="muted">Цель<select id="target">${game.countries.map((x,i)=>i===game.active?'':`<option value="${i}">${x.name}</option>`).join('')}</select></label><div class="muted">Цена удара<div class="num" style="margin-top:8px">90 ₽ · 3 чипа · 2 нефти</div></div></div><button class="action danger" data-act="strike">Нанести удар</button></div>`}
+function bindActions(){
+ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b.dataset.id));
+}
+function changeRel(a,b,d){a.relations[b]=Math.max(-100,Math.min(100,a.relations[b]+d));game.countries[b].relations[game.active]=a.relations[b]}
+function log(s){game.log.unshift(`Месяц ${game.month}: ${s}`);game.log=game.log.slice(0,40)}
+function build(c,id){
+ let b=builds.find(x=>x.id===id);if(!b)return;
+ if(c.money<b.cost||Object.entries(b).some(([k,v])=>['coal','iron','chips','oil','steel'].includes(k)&&c[k]<v)){alert('Недостаточно денег или ресурсов.');return}
+ c.money-=b.cost;Object.entries(b).forEach(([k,v])=>{if(['coal','iron','chips','oil','steel'].includes(k))c[k]-=v});
+ ({factory:()=>c.factories++,power:()=>c.powerPlants++,lab:()=>c.labs++,unique:()=>c.uniquePlants++,metal:()=>c.metallurgy++})[id]();
+ log(`${c.name}: построено — ${b.name}.`);render();
+}
+function act(a,id){
+ let c=country(game.active);
+ if(a==='build')return build(c,id);
+ if(a==='save'){save();alert('Партия сохранена на этом устройстве.');return}
+ if(a==='next'){nextMonth();return}
+ if(a==='contract'){
+  let from=+$('#from').value,to=+$('#to').value,res=$('#res').value,amount=Math.max(1,+$('#amount').value||1),price=Math.max(1,+$('#price').value||1);
+  if(from===to){alert('Поставщик и покупатель должны быть разными странами.');return}
+  if(game.contracts.some(x=>x.from===from&&x.to===to&&x.res===res)){alert('Такой контракт уже существует.');return}
+  game.contracts.push({id:game.nextId++,from,to,res,amount,price,delivered:0,status:'Новый'});changeRel(country(from),to,5);log(`Заключён контракт: ${country(from).name} поставляет ${labels[res]} стране ${country(to).name}.`);render();return;
+ }
+ if(a==='cancel'){game.contracts=game.contracts.filter(x=>x.id!==+id);log('Торговый контракт расторгнут.');render();return}
+ if(a==='gift'){let t=+id;if(c.money<25){alert('Недостаточно денег.');return}c.money-=25;changeRel(c,t,12);log(`${c.name} направила добрый жест стране ${country(t).name}.`);render();return}
+ if(a==='strike'){
+  let t=+$('#target').value,enemy=country(t);if(c.money<90||c.chips<3||c.oil<2){alert('Недостаточно ресурсов для удара.');return}
+  c.money-=90;c.chips-=3;c.oil-=2;
+  let fields=['uniquePlants','powerPlants','metallurgy','factories','labs'],field=fields.find(k=>enemy[k]>0);
+  if(field){enemy[field]--;let label={uniquePlants:'уникальное предприятие',powerPlants:'электростанция',metallurgy:'металлургический завод',factories:'промышленный завод',labs:'лаборатория'}[field];log(`${c.name} нанесла удар по стране ${enemy.name}: уничтожено ${label}.`)}
+  else log(`Удар по ${enemy.name} не причинил ущерба: предприятий не осталось.`);
+  changeRel(c,t,-35);render();return;
+ }
+}
+function nextMonth(){
+ game.countries.forEach((c,i)=>{
+  let p=calc(c);
+  c.coal+=p.coalOut;c.iron+=p.ironOut;c.chips+=p.chipsOut;c.oil+=p.oilOut;
+  c.oil=Math.max(0,c.oil-p.oilUse);
+  c.steel+=p.steelOut;c.iron=Math.max(0,c.iron-p.steelOut);c.coal=Math.max(0,c.coal-p.steelOut/2);
+  c.money+=p.factoryIncome+p.labIncome;
+  c.tech+=p.labTech;
+ });
+ game.contracts.forEach(x=>{
+  let s=country(x.from),b=country(x.to),qty=Math.min(x.amount,s[x.res],Math.floor(b.money/x.price));
+  if(qty>0){s[x.res]-=qty;b[x.res]+=qty;s.money+=qty*x.price;b.money-=qty*x.price;x.delivered+=qty;x.status=`Поставлено ${qty}/${x.amount}`;changeRel(s,x.to,1)}
+  else x.status='Поставка пропущена';
+ });
+ // AI decisions: conservative development, occasional mutually beneficial contracts
+ game.countries.forEach((c,i)=>{
+  if(i===0)return;
+  let p=calc(c);
+  if(c.money>240 && p.energy/p.demand<.85 && c.oil>5 && c.coal>=12&&c.steel>=5){c.money-=90;c.coal-=12;c.steel-=5;c.powerPlants++}
+  else if(c.money>260&&c.coal>=10&&c.steel>=8){c.money-=100;c.coal-=10;c.steel-=8;c.factories++}
+  else if(c.money>300&&c.steel>=8){c.money-=120;c.steel-=8;c.uniquePlants++}
+  if(Math.random()<.12){
+   let target=(i+1+Math.floor(Math.random()*3))%4;
+   if(target!==i&&!game.contracts.some(x=>x.from===i&&x.to===target)){
+    let res=keys[i];if(c[res]>8&&country(target).money>100){game.contracts.push({id:game.nextId++,from:i,to:target,res,amount:1,price:8+Math.floor(Math.random()*7),delivered:0,status:'ИИ-контракт'});log(`${c.name} заключила торговый контракт с ${country(target).name}.`)}
+   }
+  }
+ });
+ game.month++;log('Месяц завершён. Экономика и контракты обновлены.');render();
+}
+$('#content').addEventListener('click',e=>{});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

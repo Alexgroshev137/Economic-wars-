@@ -1,0 +1,9 @@
+{
+  "name": "Economic Wars EW7.2",
+  "short_name": "Economic Wars",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "description": "Личная пошаговая экономическая стратегия"
+}
